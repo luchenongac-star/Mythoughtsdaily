@@ -20,21 +20,21 @@ const CHAPTERS: { title: string; shots: Shot[] }[] = [
     { src: r("tank"), caption: "Feeling it", beats: 3 } ] },
   { title: "GOOD TIMES", shots: [
     { src: r("coffee"), caption: "Coffee break", beats: 3 },
-    { src: r("bagels"), caption: "We made bagels!", beats: 4 },
-    { src: r("digimon"), caption: "Childhood unlocked", beats: 4 },
+    { src: r("bagels"), caption: "We made bagels!", beats: 3 },
+    { src: r("digimon"), caption: "Childhood unlocked", beats: 3 },
     { src: r("lift"), caption: "Twinning", beats: 3 },
-    { src: r("concert"), caption: "普通人 Kampung Girl", beats: 4 },
+    { src: r("concert"), caption: "普通人 Kampung Girl", beats: 3 },
     { src: r("silhouette"), caption: "Sleep No More", beats: 3 } ] },
   { title: "ADVENTURE", shots: [
-    { src: r("hotel"), caption: "Camera ready", beats: 3 },
-    { src: r("bromo"), caption: "Squad at Bromo", beats: 6 } ] },
+    { src: r("hotel"), caption: "Camera ready", beats: 2 },
+    { src: r("bromo"), caption: "Squad at Bromo", beats: 5 } ] },
   { title: "POKÉMON RUN", shots: [
     { src: p("01-flatlay"), caption: "Gear check", beats: 2 },
     { src: p("22-me-point"), caption: "Gotcha!", beats: 3 },
     { src: p("24-medal"), caption: "Badge earned", beats: 3 } ] },
 ];
 const WALL = ["redshirt", "salon-red", "hair", "gym", "tank", "coffee", "digimon", "bagels", "concert", "hotel", "bromo", "silhouette"];
-const INTRO = 6, CARD = 2, OUTRO = 10;
+const INTRO = 4, OUTRO = 7; // 66 beats = 30 s
 
 type Seg = { beats: number; node: React.ReactNode };
 
@@ -84,13 +84,7 @@ const Title: React.FC<{ lines: [string, number][]; dim: number }> = ({ lines, di
 
 const SEGMENTS: Seg[] = [
   { beats: INTRO, node: <Title dim={0.55} lines={[["MY", 130], ["2026", 330], ["RECAP", 170]]} /> },
-  ...CHAPTERS.flatMap((c, i) => [
-    { beats: CARD, node: (
-      <AbsoluteFill style={{ background: [C.red, C.blue, C.orange, C.sky, C.dark][i], justifyContent: "center" }}>
-        <Pop><span style={outlined(c.title.length > 12 ? 96 : 130)}>{c.title}</span></Pop>
-      </AbsoluteFill>) },
-    ...c.shots.map((s) => ({ beats: s.beats, node: <Photo shot={s} chapter={c.title} /> })),
-  ]),
+  ...CHAPTERS.flatMap((c) => c.shots.map((s) => ({ beats: s.beats, node: <Photo shot={s} chapter={c.title} /> }))),
   { beats: OUTRO, node: <Title dim={0.6} lines={[["THANK YOU 2026", 110], ["HELLO", 180], ["2027!", 280]]} /> },
 ];
 
