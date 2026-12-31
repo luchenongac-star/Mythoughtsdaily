@@ -20,7 +20,7 @@ const PARTS: Part[] = [
   one("showing up", r("gym"), "gym days"),
   one("showing up", r("topless2"), "hard work showing"),
   one("showing up", r("tank"), "feeling good"),
-  one("showing up", r("hyrox"), "HYROX day"),
+  one("showing up", r("hyrox"), "HYROX crew day"),
   one("showing up", r("flex"), "flex with love"),
   one("far from home", r("hotel"), "camera ready"),
   many("far from home", "t", "chasing volcanoes"),
@@ -104,10 +104,8 @@ const Cover: React.FC = () => {
 
 const Outro: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
-    <Img src={staticFile(r("bromo"))} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(.45) saturate(1.2)", transform: `scale(${punch(useCurrentFrame())})` }} />
-    <Text size={120} top={520}>what a year.</Text>
-    <Text size={160} top={820} delay={Math.round(BEAT)}>bring on</Text>
-    <Text size={400} top={1010} color={ACCENT} delay={Math.round(BEAT * 2)}>2027</Text>
+    <Text size={150} top={520}>stay tuned<br />for</Text>
+    <Text size={400} top={940} color={ACCENT} delay={Math.round(BEAT * 2)}>2027</Text>
   </AbsoluteFill>
 );
 
