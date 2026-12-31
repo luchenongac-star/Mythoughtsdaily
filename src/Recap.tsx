@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { FONT_BODY } from "./theme";
 import "./fonts";
 
@@ -14,6 +14,7 @@ const one = (chapter: string, src: string, caption: string, beats = 2): Part => 
 const many = (chapter: string, grid: string, caption: string): Part => ({ chapter, grid, caption, beats: 5 });
 const PARTS: Part[] = [
   one("new looks", r("redshirt"), "dressed in red"),
+  one("new looks", r("salon-white"), "salon day"),
   one("new looks", r("salon-red"), "went red"),
   one("new looks", r("hair"), "fresh colour"),
   one("showing up", r("gym"), "gym days"),
@@ -21,22 +22,19 @@ const PARTS: Part[] = [
   one("showing up", r("tank"), "feeling good"),
   one("showing up", r("hyrox"), "HYROX day"),
   one("showing up", r("flex"), "flex with love"),
+  one("far from home", r("hotel"), "camera ready"),
   many("far from home", "t", "chasing volcanoes"),
-  one("far from home", r("bromo"), "sunny days at Bromo", 3),
+  one("far from home", r("bromo"), "sunny days at Bromo", 5),
   many("my people", "f", "better together"),
   one("my people", r("crust"), "keep it crisp"),
   one("good times", r("bagels"), "we made bagels"),
   one("good times", r("digimon"), "childhood again"),
-  one("good times", r("lift"), "twinning"),
   one("good times", r("concert"), "普通人 Kampung Girl"),
   one("good times", r("silhouette"), "Sleep No More"),
   many("little things", "l", "the small joys"),
-  one("the Pokémon Run", p("01-flatlay"), "race day ready"),
-  one("the Pokémon Run", p("19-card"), "a card to keep"),
-  one("the Pokémon Run", p("22-me-point"), "hello, Pikachu"),
-  one("the Pokémon Run", p("24-medal"), "a badge to keep"),
+  one("good times", p("22-me-point"), "Pokémon Run day"),
 ];
-const INTRO = 6, OUTRO = 6; // 66 beats = 30 s
+const INTRO = 6, OUTRO = 8; // 66 beats = 30 s
 const at = (beats: number) => Math.round(beats * BEAT);
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -50,7 +48,6 @@ const Text: React.FC<{ children: React.ReactNode; size: number; top: number; col
   );
 };
 
-const Flash: React.FC = () => <AbsoluteFill style={{ background: "#fff", opacity: interpolate(useCurrentFrame(), [0, 4], [0.7, 0], clamp) }} />;
 
 const Label: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{ position: "absolute", top: 100, width: "100%", display: "flex", justifyContent: "center" }}>
@@ -69,10 +66,11 @@ const Photo: React.FC<{ shot: Shot; chapter: string; n: number }> = ({ shot, cha
       </div>
       <Label>{chapter}</Label>
       <Text size={shot.caption.length > 14 ? 80 : 104} top={1660}>{shot.caption}</Text>
-      <Flash />
     </AbsoluteFill>
   );
 };
+
+const SWAP: Record<string, string> = { f6: "lift", l3: "coffee" };
 
 const Grid: React.FC<{ id: string; caption: string; chapter: string }> = ({ id, caption, chapter }) => {
   const f = useCurrentFrame();
@@ -82,28 +80,25 @@ const Grid: React.FC<{ id: string; caption: string; chapter: string }> = ({ id, 
         const t = f - (i - 1) * 3;
         return (
           <div key={i} style={{ position: "absolute", left: ((i - 1) % 2) * 543, top: 200 + Math.floor((i - 1) / 2) * 483, width: 537, height: 477, overflow: "hidden", opacity: t < 0 ? 0 : 1 }}>
-            <Img src={staticFile(r(`${id}${i}`))} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "contrast(1.12) saturate(1.2)", transform: `scale(${punch(t)})` }} />
+            <Img src={staticFile(r(SWAP[`${id}${i}`] ?? `${id}${i}`))} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "contrast(1.12) saturate(1.2)", transform: `scale(${punch(t)})` }} />
           </div>
         );
       })}
       <Label>{chapter}</Label>
       <Text size={caption.length > 14 ? 80 : 104} top={1690} color={ACCENT} delay={18}>{caption}</Text>
-      <Flash />
     </AbsoluteFill>
   );
 };
 
-// Intro strobes through the year before the title lands.
-const STROBE = [r("salon-red"), r("t1"), r("gym"), r("f1"), r("concert"), p("22-me-point"), r("t3"), r("digimon")];
+// The first frame is the thumbnail: photo and full title, no animation delay.
 const Cover: React.FC = () => {
   const f = useCurrentFrame();
-  const step = Math.min(STROBE.length - 1, Math.floor(f / (BEAT / 2)));
-  const last = f >= at(4);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <Img src={staticFile(last ? r("bromo") : STROBE[step])} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(.6) contrast(1.15) saturate(1.2)", transform: `scale(${punch(last ? f - at(4) : f % (BEAT / 2))})` }} />
-      <Text size={130} top={560}>this was my</Text>
-      <Text size={400} top={720} color={ACCENT} delay={Math.round(BEAT * 2)}>2026</Text>
+      <Img src={staticFile(r("salon-red"))} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${interpolate(f, [0, 80], [1, 1.08], clamp)})` }} />
+      <AbsoluteFill style={{ background: "linear-gradient(rgba(0,0,0,0) 55%, rgba(0,0,0,.75))" }} />
+      <div style={{ ...BOLD, position: "absolute", top: 1330, fontSize: 110 }}>this was my</div>
+      <div style={{ ...BOLD, position: "absolute", top: 1440, fontSize: 340, color: ACCENT }}>2026</div>
     </AbsoluteFill>
   );
 };
@@ -114,7 +109,6 @@ const Outro: React.FC = () => (
     <Text size={120} top={520}>what a year.</Text>
     <Text size={160} top={820} delay={Math.round(BEAT)}>bring on</Text>
     <Text size={400} top={1010} color={ACCENT} delay={Math.round(BEAT * 2)}>2027</Text>
-    <Flash />
   </AbsoluteFill>
 );
 
@@ -131,7 +125,6 @@ export const Recap: React.FC = () => {
   let cum = 0;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <Audio src={staticFile("audio/recap-chill.mp3")} />
       {SEGMENTS.map((s, i) => {
         const from = at(cum);
         cum += s.beats;
