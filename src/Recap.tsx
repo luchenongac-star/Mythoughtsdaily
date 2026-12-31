@@ -1,120 +1,141 @@
 import React from "react";
-import { AbsoluteFill, Audio, Img, Sequence, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { FONT_BODY } from "./theme";
 import "./fonts";
 
-// Film-diary look: paper background, serif italics, soft cross-fades.
-const PAPER = "#F3EDE2", INK = "#2E2A26", MUTED = "#9A8F80";
-const SERIF = "'Cormorant', Georgia, serif";
-const handle = delayRender("serif fonts");
-Promise.all(([["500-italic", "500", "italic"], ["600-normal", "600", "normal"]] as const).map(([file, weight, style]) =>
-  new FontFace("Cormorant", `url(${staticFile(`fonts/cormorant-garamond-latin-${file}.woff2`)})`, { weight, style }).load()
-    .then((f) => (document.fonts as unknown as { add(f: FontFace): void }).add(f)),
-)).then(() => continueRender(handle));
-
-const BEAT = (30 * 60) / 96; // cuts land on the music's beat
-const FADE = 8;
+// Hype-reel look: full screen, big bold type, flash and punch-in on every cut.
+const ACCENT = "#D7FF3E";
+const BEAT = (30 * 60) / 132; // cuts land on the music's beat
 type Shot = { src: string; caption: string };
 const r = (n: string) => `recap/${n}.jpg`;
 const p = (n: string) => `photos/${n}.jpg`;
 type Part = { chapter: string; beats: number } & ({ src: string; caption: string } | { grid: string; caption: string });
 const one = (chapter: string, src: string, caption: string, beats = 2): Part => ({ chapter, src, caption, beats });
-const many = (chapter: string, grid: string, caption: string): Part => ({ chapter, grid, caption, beats: 6 });
+const many = (chapter: string, grid: string, caption: string): Part => ({ chapter, grid, caption, beats: 5 });
 const PARTS: Part[] = [
   one("new looks", r("redshirt"), "dressed in red"),
   one("new looks", r("salon-red"), "went red"),
   one("new looks", r("hair"), "fresh colour"),
   one("showing up", r("gym"), "gym days"),
+  one("showing up", r("topless2"), "hard work showing"),
   one("showing up", r("tank"), "feeling good"),
+  one("showing up", r("hyrox"), "HYROX day"),
+  one("showing up", r("flex"), "flex with love"),
   many("far from home", "t", "chasing volcanoes"),
   one("far from home", r("bromo"), "sunny days at Bromo", 3),
   many("my people", "f", "better together"),
+  one("my people", r("crust"), "keep it crisp"),
   one("good times", r("bagels"), "we made bagels"),
   one("good times", r("digimon"), "childhood again"),
+  one("good times", r("lift"), "twinning"),
   one("good times", r("concert"), "普通人 Kampung Girl"),
+  one("good times", r("silhouette"), "Sleep No More"),
   many("little things", "l", "the small joys"),
+  one("the Pokémon Run", p("01-flatlay"), "race day ready"),
+  one("the Pokémon Run", p("19-card"), "a card to keep"),
+  one("the Pokémon Run", p("22-me-point"), "hello, Pikachu"),
   one("the Pokémon Run", p("24-medal"), "a badge to keep"),
 ];
-const INTRO = 4, OUTRO = 5; // 48 beats = 30 s
+const INTRO = 6, OUTRO = 6; // 66 beats = 30 s
 const at = (beats: number) => Math.round(beats * BEAT);
 
-const Fade: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <AbsoluteFill style={{ background: PAPER, opacity: interpolate(useCurrentFrame(), [0, FADE], [0, 1], { extrapolateRight: "clamp" }) }}>{children}</AbsoluteFill>
-);
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+const punch = (f: number) => interpolate(f, [0, 6, 40], [1.22, 1.04, 1.0], clamp);
+const BOLD: React.CSSProperties = { fontFamily: FONT_BODY, fontWeight: 800, textTransform: "uppercase", textAlign: "center", width: "100%", color: "#fff", lineHeight: 1.02, textShadow: "0 6px 30px rgba(0,0,0,.6)" };
 
-const Text: React.FC<{ children: React.ReactNode; size: number; top: number; color?: string; italic?: boolean }> = ({ children, size, top, color = INK, italic = true }) => (
-  <div style={{ position: "absolute", top, width: "100%", textAlign: "center", fontFamily: SERIF, fontSize: size, lineHeight: 1.1, fontStyle: italic ? "italic" : "normal", fontWeight: italic ? 500 : 600, color }}>{children}</div>
-);
-
-const Photo: React.FC<{ shot: Shot; chapter: string; n: number }> = ({ shot, chapter, n }) => {
-  const zoom = interpolate(useCurrentFrame(), [0, 90], [1.0, 1.05]);
+const Text: React.FC<{ children: React.ReactNode; size: number; top: number; color?: string; delay?: number }> = ({ children, size, top, color = "#fff", delay = 0 }) => {
+  const f = useCurrentFrame() - delay;
   return (
-    <Fade>
-      <Text size={66} top={105} color="#6B5F50">{chapter}</Text>
-      <div style={{ position: "absolute", top: 250, left: 60, width: 960, height: 1280, background: "#fff", padding: 18, boxSizing: "border-box", boxShadow: "0 18px 50px rgba(60,45,25,.18)", transform: `rotate(${n % 2 ? 0.7 : -0.7}deg)` }}>
-        <div style={{ width: "100%", height: "100%", overflow: "hidden" }}>
-          <Img src={staticFile(shot.src)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${zoom})`, filter: "sepia(.14) saturate(.92)" }} />
-        </div>
-      </div>
-      <Text size={76} top={1600}>{shot.caption}</Text>
-    </Fade>
+    <div style={{ ...BOLD, position: "absolute", top, fontSize: size, color, opacity: f < 0 ? 0 : 1, transform: `scale(${interpolate(f, [0, 5], [1.5, 1], clamp)})` }}>{children}</div>
   );
 };
 
-const Cover: React.FC<{ src: string; big: string; small: string }> = ({ src, big, small }) => {
-  const zoom = interpolate(useCurrentFrame(), [0, 90], [1.08, 1]);
+const Flash: React.FC = () => <AbsoluteFill style={{ background: "#fff", opacity: interpolate(useCurrentFrame(), [0, 4], [0.7, 0], clamp) }} />;
+
+const Label: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div style={{ position: "absolute", top: 100, width: "100%", display: "flex", justifyContent: "center" }}>
+    <span style={{ fontFamily: FONT_BODY, fontWeight: 800, textTransform: "uppercase", fontSize: 42, letterSpacing: 4, background: ACCENT, color: "#111", padding: "8px 28px" }}>{children}</span>
+  </div>
+);
+
+const Photo: React.FC<{ shot: Shot; chapter: string; n: number }> = ({ shot, chapter, n }) => {
+  const f = useCurrentFrame();
+  const full: React.CSSProperties = { width: "100%", height: "100%", objectFit: "cover" };
   return (
-    <Fade>
-      <Img src={staticFile(src)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${zoom})` }} />
-      <AbsoluteFill style={{ background: "linear-gradient(rgba(20,30,50,.45), rgba(20,30,50,0) 45%)" }} />
-      <Text size={330} top={140} color="#fff" italic={false}>{big}</Text>
-      <Text size={92} top={500} color="#fff">{small}</Text>
-    </Fade>
+    <AbsoluteFill style={{ background: "#0b0b0d" }}>
+      <Img src={staticFile(shot.src)} style={{ ...full, filter: "blur(45px) brightness(.4) saturate(1.5)", transform: "scale(1.25)" }} />
+      <div style={{ position: "absolute", top: 200, left: 0, width: 1080, height: 1440, overflow: "hidden" }}>
+        <Img src={staticFile(shot.src)} style={{ ...full, filter: "contrast(1.12) saturate(1.2)", transform: `scale(${punch(f)}) rotate(${interpolate(f, [0, 6], [n % 2 ? 2 : -2, 0], clamp)}deg)` }} />
+      </div>
+      <Label>{chapter}</Label>
+      <Text size={shot.caption.length > 14 ? 80 : 104} top={1660}>{shot.caption}</Text>
+      <Flash />
+    </AbsoluteFill>
   );
 };
 
 const Grid: React.FC<{ id: string; caption: string; chapter: string }> = ({ id, caption, chapter }) => {
   const f = useCurrentFrame();
   return (
-    <Fade>
-      <Text size={66} top={105} color="#6B5F50">{chapter}</Text>
+    <AbsoluteFill style={{ background: "#0b0b0d" }}>
       {[1, 2, 3, 4, 5, 6].map((i) => {
-        const t = interpolate(f - (i - 1) * 6, [0, 9], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        const t = f - (i - 1) * 3;
         return (
-          <div key={i} style={{ position: "absolute", left: 45 + ((i - 1) % 2) * 505, top: 235 + Math.floor((i - 1) / 2) * 448, width: 485, height: 428, background: "#fff", padding: 10, boxSizing: "border-box", boxShadow: "0 12px 30px rgba(60,45,25,.18)", opacity: t, transform: `scale(${0.92 + 0.08 * t})` }}>
-            <Img src={staticFile(r(`${id}${i}`))} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <div key={i} style={{ position: "absolute", left: ((i - 1) % 2) * 543, top: 200 + Math.floor((i - 1) / 2) * 483, width: 537, height: 477, overflow: "hidden", opacity: t < 0 ? 0 : 1 }}>
+            <Img src={staticFile(r(`${id}${i}`))} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "contrast(1.12) saturate(1.2)", transform: `scale(${punch(t)})` }} />
           </div>
         );
       })}
-      <Text size={76} top={1620}>{caption}</Text>
-    </Fade>
+      <Label>{chapter}</Label>
+      <Text size={caption.length > 14 ? 80 : 104} top={1690} color={ACCENT} delay={18}>{caption}</Text>
+      <Flash />
+    </AbsoluteFill>
   );
 };
 
+// Intro strobes through the year before the title lands.
+const STROBE = [r("salon-red"), r("t1"), r("gym"), r("f1"), r("concert"), p("22-me-point"), r("t3"), r("digimon")];
+const Cover: React.FC = () => {
+  const f = useCurrentFrame();
+  const step = Math.min(STROBE.length - 1, Math.floor(f / (BEAT / 2)));
+  const last = f >= at(4);
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <Img src={staticFile(last ? r("bromo") : STROBE[step])} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(.6) contrast(1.15) saturate(1.2)", transform: `scale(${punch(last ? f - at(4) : f % (BEAT / 2))})` }} />
+      <Text size={130} top={560}>this was my</Text>
+      <Text size={400} top={720} color={ACCENT} delay={Math.round(BEAT * 2)}>2026</Text>
+    </AbsoluteFill>
+  );
+};
+
+const Outro: React.FC = () => (
+  <AbsoluteFill style={{ background: "#000" }}>
+    <Img src={staticFile(r("bromo"))} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(.45) saturate(1.2)", transform: `scale(${punch(useCurrentFrame())})` }} />
+    <Text size={120} top={520}>what a year.</Text>
+    <Text size={160} top={820} delay={Math.round(BEAT)}>bring on</Text>
+    <Text size={400} top={1010} color={ACCENT} delay={Math.round(BEAT * 2)}>2027</Text>
+    <Flash />
+  </AbsoluteFill>
+);
+
 const SEGMENTS: { beats: number; node: React.ReactNode }[] = [
-  { beats: INTRO, node: <Cover src={r("bromo")} big="2026" small="a year in photos" /> },
+  { beats: INTRO, node: <Cover /> },
   ...PARTS.map((s, n) => ({ beats: s.beats, node: "grid" in s
     ? <Grid id={s.grid} caption={s.caption} chapter={s.chapter} />
     : <Photo shot={s} chapter={s.chapter} n={n} /> })),
-  { beats: OUTRO, node: (
-    <Fade>
-      <Text size={110} top={730}>thank you, 2026</Text>
-      <div style={{ position: "absolute", top: 930, left: 490, width: 100, height: 3, background: MUTED }} />
-      <Text size={90} top={990} color={MUTED}>see you in 2027</Text>
-    </Fade>) },
+  { beats: OUTRO, node: <Outro /> },
 ];
 export const RECAP_FRAMES = at(SEGMENTS.reduce((a, s) => a + s.beats, 0));
 
 export const Recap: React.FC = () => {
   let cum = 0;
   return (
-    <AbsoluteFill style={{ background: PAPER, fontFamily: FONT_BODY }}>
+    <AbsoluteFill style={{ background: "#000" }}>
       <Audio src={staticFile("audio/recap-chill.mp3")} />
       {SEGMENTS.map((s, i) => {
         const from = at(cum);
         cum += s.beats;
-        // overlap the next segment so it fades in over this one
-        return <Sequence key={i} from={from} durationInFrames={at(cum) - from + FADE}>{s.node}</Sequence>;
+        return <Sequence key={i} from={from} durationInFrames={at(cum) - from}>{s.node}</Sequence>;
       })}
     </AbsoluteFill>
   );
