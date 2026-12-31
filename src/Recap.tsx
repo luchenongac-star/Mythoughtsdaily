@@ -5,7 +5,7 @@ import "./fonts";
 
 // Hype-reel look: full screen, big bold type, flash and punch-in on every cut.
 const ACCENT = "#D7FF3E";
-const BEAT = (30 * 60) / 132; // cuts land on the music's beat
+const BEAT = (30 * 60) / (132 * 1.5); // 1.5x speed // cuts land on the music's beat
 type Shot = { src: string; caption: string };
 const r = (n: string) => `recap/${n}.jpg`;
 const p = (n: string) => `photos/${n}.jpg`;
@@ -95,10 +95,9 @@ const Cover: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <Img src={staticFile(r("salon-red"))} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${interpolate(f, [0, 80], [1, 1.08], clamp)})` }} />
-      <AbsoluteFill style={{ background: "linear-gradient(rgba(0,0,0,0) 55%, rgba(0,0,0,.75))" }} />
-      <div style={{ ...BOLD, position: "absolute", top: 1330, fontSize: 110 }}>this was my</div>
-      <div style={{ ...BOLD, position: "absolute", top: 1440, fontSize: 340, color: ACCENT }}>2026</div>
+      <Img src={staticFile(r("cover"))} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${interpolate(f, [0, 80], [1, 1.08], clamp)})` }} />
+      <div style={{ ...BOLD, position: "absolute", top: 110, fontSize: 100 }}>this was my</div>
+      <div style={{ ...BOLD, position: "absolute", top: 220, fontSize: 320, color: ACCENT }}>2026</div>
     </AbsoluteFill>
   );
 };
