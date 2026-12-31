@@ -6,6 +6,7 @@
     "studio": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts DayVlog out/day-01.mp4 --codec=h264 --crf=20",
     "stills": "node scripts/stills.mjs out/stills",
+    "render:recap": "remotion render src/index.ts Recap2026 out/recap-2026.mp4 --codec=h264 --crf=20",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
