@@ -16,23 +16,22 @@ const PARTS: Part[] = [
   one("new looks", r("redshirt"), "dressed in red"),
   one("new looks", r("salon-white"), "salon day"),
   one("new looks", r("salon-red"), "went red"),
-  one("new looks", r("hair"), "fresh colour"),
-  one("showing up", r("gym"), "gym days"),
-  one("showing up", r("topless2"), "hard work showing"),
-  one("showing up", r("tank"), "feeling good"),
-  one("showing up", r("hyrox"), "HYROX crew day"),
-  one("showing up", r("flex"), "flex with love"),
+  one("new looks", r("hair"), "fresh colour", 1),
+  one("showing up", r("gym"), "gym days", 1),
+  one("showing up", r("topless2"), "hard work showing", 1),
+  one("showing up", r("tank"), "feeling good", 1),
+  one("showing up", r("hyrox"), "HYROX crew day", 1),
+  one("showing up", r("flex"), "flex with love", 1),
   one("far from home", r("hotel"), "camera ready"),
-  many("far from home", "t", "chasing volcanoes"),
+  { chapter: "far from home", grid: "t", caption: "chasing volcanoes", beats: 3 },
   one("far from home", r("bromo"), "sunny days at Bromo", 5),
   many("my people", "f", "better together"),
   one("my people", r("crust"), "keep it crisp"),
   one("good times", r("bagels"), "we made bagels"),
-  one("good times", r("digimon"), "childhood again"),
-  one("good times", r("concert"), "普通人 Kampung Girl"),
+  one("good times", r("digimon"), "childhood again", 1),
+  one("good times", r("concert"), "普通人 Kampung Girl", 1),
   one("good times", r("silhouette"), "Sleep No More"),
   many("little things", "l", "the small joys"),
-  one("good times", p("22-me-point"), "Pokémon Run day"),
 ];
 const INTRO = 6, OUTRO = 8; // 66 beats = 30 s
 const at = (beats: number) => Math.round(beats * BEAT);
@@ -44,7 +43,7 @@ const BOLD: React.CSSProperties = { fontFamily: FONT_BODY, fontWeight: 800, text
 const Text: React.FC<{ children: React.ReactNode; size: number; top: number; color?: string; delay?: number }> = ({ children, size, top, color = "#fff", delay = 0 }) => {
   const f = useCurrentFrame() - delay;
   return (
-    <div style={{ ...BOLD, position: "absolute", top, fontSize: size, color, opacity: f < 0 ? 0 : 1, transform: `scale(${interpolate(f, [0, 5], [1.5, 1], clamp)})` }}>{children}</div>
+    <div style={{ ...BOLD, position: "absolute", top, fontSize: size, color, opacity: f < 0 ? 0 : 1, transform: `scale(${interpolate(f, [0, 3], [1.06, 1], clamp)})` }}>{children}</div>
   );
 };
 
@@ -77,7 +76,7 @@ const Grid: React.FC<{ id: string; caption: string; chapter: string }> = ({ id, 
   return (
     <AbsoluteFill style={{ background: "#0b0b0d" }}>
       {[1, 2, 3, 4, 5, 6].map((i) => {
-        const t = f - (i - 1) * 3;
+        const t = f - (i - 1) * (id === "t" ? 1 : 3);
         return (
           <div key={i} style={{ position: "absolute", left: ((i - 1) % 2) * 543, top: 200 + Math.floor((i - 1) / 2) * 483, width: 537, height: 477, overflow: "hidden", opacity: t < 0 ? 0 : 1 }}>
             <Img src={staticFile(r(SWAP[`${id}${i}`] ?? `${id}${i}`))} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "contrast(1.12) saturate(1.2)", transform: `scale(${punch(t)})` }} />
@@ -85,7 +84,7 @@ const Grid: React.FC<{ id: string; caption: string; chapter: string }> = ({ id, 
         );
       })}
       <Label>{chapter}</Label>
-      <Text size={caption.length > 14 ? 80 : 104} top={1690} color={ACCENT} delay={18}>{caption}</Text>
+      <Text size={caption.length > 14 ? 80 : 104} top={1690} color={ACCENT} delay={id === "t" ? 6 : 18}>{caption}</Text>
     </AbsoluteFill>
   );
 };
